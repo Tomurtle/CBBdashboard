@@ -2,6 +2,7 @@ import os
 import time
 from datetime import datetime
 import requests
+from curl_cffi import requests as cf_requests
 import pandas as pd
 import streamlit as st
 from dotenv import load_dotenv
@@ -81,9 +82,9 @@ def scan_slate(spread_min, total_min, min_liq, max_spread):
     token = login_resp.json()["data"]["access_token"]
     headers = {"Authorization": f"Bearer {token}"}
 
-    bt_resp = requests.get(
+    bt_resp = cf_requests.get(
         "https://barttorvik.com/2027_team_results.json",
-        headers={"User-Agent": "Mozilla/5.0"},
+        impersonate="chrome",
         timeout=15,
     )
     bt_resp.raise_for_status()
