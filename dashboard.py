@@ -1,4 +1,5 @@
 import os
+import json
 import time
 from datetime import datetime
 import requests
@@ -82,14 +83,15 @@ def scan_slate(spread_min, total_min, min_liq, max_spread):
     token = login_resp.json()["data"]["access_token"]
     headers = {"Authorization": f"Bearer {token}"}
 
-    bt_resp = cf_requests.get(
-        "https://barttorvik.com/2027_team_results.json",
-        impersonate="chrome",
-        timeout=15,
-    )
-    bt_resp.raise_for_status()
+    try:
+        bt_resp = cf_requests.get("https://barttorvik.com/2027_team_results.json", impersonate="chrome", timeout=15)
+        bt_resp.raise_for_status()
+        bt_data = bt_resp.json()
+    except Exception:
+        with open("torvik.json", "r") as f:
+            bt_data = json.load(f)
     torvik = {}
-    for row in bt_resp.json():
+    for row in bt_data:
         try:
             name = str(row[1])
             torvik[name] = {
